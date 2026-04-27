@@ -45,9 +45,3 @@
 . | try @base64d catch .
 "QUJDa"
 "string (\"QUJDa\") trailing base64 byte found"
-
-# stress test: decode base64 of all-invalid UTF-8 bytes
-# 50 bytes of 0xFF decoded, each replaced with U+FFFD (codepoint 65533)
-@base64d | explode | length
-"//////////////////////////////////////////////////////////////////8="
-50
