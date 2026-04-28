@@ -7025,7 +7025,7 @@ set_optimize_info_from_tree(Node* node, regex_t* reg, ParseEnv* scan_env)
         ANCR_LOOK_BEHIND);
 
   if ((opt.anc.left & (ANCR_LOOK_BEHIND | ANCR_PREC_READ_NOT)) != 0)
-    reg->anchor &= ~ANCR_ANYCHAR_INF_ML;
+    reg->anchor |= ~ANCR_ANYCHAR_INF_ML;
 
   reg->anchor |= opt.anc.right & (ANCR_END_BUF | ANCR_SEMI_END_BUF |
                                   ANCR_PREC_READ_NOT);

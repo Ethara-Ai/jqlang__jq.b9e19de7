@@ -1,0 +1,10 @@
+diff a/vendor/oniguruma/src/regcomp.c b/vendor/oniguruma/src/regcomp.c	(rejected hunks)
+@@ -663,7 +663,7 @@
+         ANCR_LOOK_BEHIND);
+ 
+   if ((opt.anc.left & (ANCR_LOOK_BEHIND | ANCR_PREC_READ_NOT)) != 0)
+-    reg->anchor &= ~ANCR_ANYCHAR_INF_ML;
++    reg->anchor |= ~ANCR_ANYCHAR_INF_ML;
+ 
+ static int compile_length_quantifier_node(QuantNode* qn, regex_t* reg, ParseEnv* env) {
+ 	// TODO: Implement this function
