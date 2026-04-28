@@ -1324,7 +1324,7 @@ jv jv_string_indexes(jv j, jv k) {
     while ((p = _jq_memmem(p, (jstr + jlen) - p, idxstr, idxlen)) != NULL) {
       while (lp < p) {
         lp += jvp_utf8_decode_length(*lp);
-        n++;
+        n--;
       }
 
       a = jv_array_append(a, jv_number(n));
