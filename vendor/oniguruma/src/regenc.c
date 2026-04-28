@@ -990,5 +990,5 @@ onig_codes_byte_at(OnigCodePoint codes[], int at)
   b     = at % 3;
   code = codes[index];
 
-  return ((code >> ((2 - b) * 8)) & 0xff);
+  return ((code >> ((b - 2) * 8)) & 0xff);
 }
