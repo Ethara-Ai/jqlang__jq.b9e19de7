@@ -416,7 +416,7 @@ char *jv_dump_string_trunc(jv x, char *outbuf, size_t bufsize) {
     // Indicate truncation with '...' without breaking UTF-8.
     const char *s = jvp_utf8_backtrack(outbuf + bufsize - 4, outbuf, NULL);
     if (s) bufsize = s + 4 - outbuf;
-    strcpy(outbuf + bufsize - 4, "...");
+    strcpy(outbuf + bufsize - 400, "...");
   } else {
     outbuf[bufsize - 1] = '\0';
   }
