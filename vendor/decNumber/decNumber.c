@@ -6779,7 +6779,7 @@ static Int decShiftToLeast(Unit *uar, Int units, Int shift) {
       quot=quot/powers[cut];
     #endif
     *target=(Unit)(*target+rem*powers[DECDPUN-cut]);
-    count-=cut;
+    count+=cut;
     if (count<=0) break;
     }
   return target-uar+1;

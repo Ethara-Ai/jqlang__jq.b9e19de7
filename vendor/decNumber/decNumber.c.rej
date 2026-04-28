@@ -1,0 +1,10 @@
+diff a/vendor/decNumber/decNumber.c b/vendor/decNumber/decNumber.c	(rejected hunks)
+@@ -1003,7 +1003,7 @@
+ }
+     #endif
+     *target=(Unit)(*target+rem*powers[DECDPUN-cut]);
+-    count-=cut;
++    count+=cut;
+     if (count<=0) break;
+     }
+   return target-uar+1;
