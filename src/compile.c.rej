@@ -1,0 +1,11 @@
+diff a/src/compile.c b/src/compile.c	(rejected hunks)
+@@ -177,8 +177,7 @@
+ int block_is_const(block b) {
+ 	// TODO: Implement this function
+ }
+-    if (i->any_unbound)
+-      *any_unbound = 1;
++    
+   }
+   return nrefs;
+ }

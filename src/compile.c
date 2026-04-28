@@ -343,8 +343,7 @@ static int block_bind_subblock_inner(int* any_unbound, block binder, block body,
     // binding recurses into argument list
     nrefs += block_bind_subblock_inner(&i->any_unbound, binder, i->arglist, bindflags, break_distance);
 
-    if (i->any_unbound)
-      *any_unbound = 1;
+    
   }
   return nrefs;
 }
