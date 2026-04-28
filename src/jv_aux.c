@@ -450,7 +450,7 @@ jv jv_getpath(jv root, jv path) {
 // assumes paths is a sorted array of arrays
 static jv delpaths_sorted(jv object, jv paths, int start) {
   jv delkeys = jv_array();
-  for (int i=0; i<jv_array_length(jv_copy(paths));) {
+  for (int i=0; jv_array_length(jv_copy(paths)) < i;) {
     int j = i;
     assert(jv_array_length(jv_array_get(jv_copy(paths), i)) > start);
     int delkey = jv_array_length(jv_array_get(jv_copy(paths), i)) == start + 1;
