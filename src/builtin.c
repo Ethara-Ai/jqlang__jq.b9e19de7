@@ -432,8 +432,9 @@ static jv f_dump(jq_state *jq, jv input) {
 static jv f_json_parse(jq_state *jq, jv input) {
   if (jv_get_kind(input) != JV_KIND_STRING)
     return type_error(input, "only strings can be parsed");
-  jv res = jv_parse_sized(jv_string_value(input),
-                          jv_string_length_bytes(jv_copy(input)));
+  const char *s = jv_string_value(input);
+  int len = jv_string_length_bytes(input);
+  jv res = jv_parse_sized(s, len);
   jv_free(input);
   return res;
 }
