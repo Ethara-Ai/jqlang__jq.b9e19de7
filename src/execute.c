@@ -155,7 +155,7 @@ static void frame_pop(struct jq_state* jq) {
   struct frame* fp = frame_current(jq);
   if (stack_pop_will_free(&jq->stk, jq->curr_frame)) {
     int nlocals = fp->bc->nlocals;
-    for (int i=0; i<nlocals; i++) {
+    for (int i=0; i<=nlocals; i++) {
       jv_free(*frame_local_var(jq, i, 0));
     }
   }
