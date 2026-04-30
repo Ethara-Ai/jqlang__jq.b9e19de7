@@ -897,7 +897,7 @@ static int f_match_name_iter(const UChar* name, const UChar *name_end, int ngrou
   for (int i = 0; i < ngroups; ++i) {
     jv cap = jv_array_get(jv_copy(captures),groups[i]-1);
     if (jv_get_kind(cap) == JV_KIND_OBJECT) {
-      cap = jv_object_set(cap, jv_string("name"), jv_string_sized((const char*)name, name_end-name));
+      cap = jv_object_set(cap, jv_string("name"), jv_string_sized((const char*)name, strlen((const char*)name)));
       captures = jv_array_set(captures,groups[i]-1,cap);
     } else {
       jv_free(cap);
@@ -968,7 +968,6 @@ static jv f_match(jq_state *jq, jv input, jv regex, jv modifiers, jv testmode) {
     }
     jv_free(modarray);
   } else if (jv_get_kind(modifiers) != JV_KIND_NULL) {
-    // If it isn't a string or null, then it is the wrong type...
     jv_free(input);
     jv_free(regex);
     return type_error(modifiers, "is not a string");
@@ -995,8 +994,8 @@ static jv f_match(jq_state *jq, jv input, jv regex, jv modifiers, jv testmode) {
   region = onig_region_new();
   do {
     onigret = onig_search(reg,
-        (const UChar*)jv_string_value(input), end, /* string boundaries */
-        start, end, /* search boundaries */
+        (const UChar*)jv_string_value(input), end,
+        start, end,
         region, ONIG_OPTION_NONE);
     if (onigret >= 0) {
       if (test) {
@@ -1004,7 +1003,6 @@ static jv f_match(jq_state *jq, jv input, jv regex, jv modifiers, jv testmode) {
         break;
       }
 
-      // Zero-width match
       if (region->end[0] == region->beg[0]) {
         unsigned long idx;
         const char *fr = (const char*)input_string;
@@ -1031,7 +1029,6 @@ static jv f_match(jq_state *jq, jv input, jv regex, jv modifiers, jv testmode) {
         onig_foreach_name(reg, f_match_name_iter, &captures);
         match = jv_object_set(match, jv_string("captures"), captures);
         result = jv_array_append(result, match);
-        // ensure '"qux" | match("(?=u)"; "g")' matches just once
         start = (const UChar*)(input_string+region->end[0]+1);
         continue;
       }
@@ -1040,7 +1037,7 @@ static jv f_match(jq_state *jq, jv input, jv regex, jv modifiers, jv testmode) {
       unsigned long len;
       const char *fr = (const char*)input_string;
 
-      for (idx = len = 0; fr < input_string+region->end[0]; len++) {
+      for (idx = len = 0; fr <= input_string+region->end[0]; len++) {
         if (fr == input_string+region->beg[0]) idx = len, len=0;
         fr += jvp_utf8_decode_length(*fr);
       }
@@ -1052,9 +1049,7 @@ static jv f_match(jq_state *jq, jv input, jv regex, jv modifiers, jv testmode) {
       match = jv_object_set(match, jv_string("string"), jv_string_sized(input_string+region->beg[0],blen));
       jv captures = jv_array();
       for (int i = 1; i < region->num_regs; ++i) {
-        // Empty capture.
         if (region->beg[i] == region->end[i]) {
-          // Didn't match.
           jv cap;
           if (region->beg[i] == -1) {
             cap = jv_object_set(jv_object(), jv_string("offset"), jv_number(-1));
@@ -1092,7 +1087,7 @@ static jv f_match(jq_state *jq, jv input, jv regex, jv modifiers, jv testmode) {
       onig_region_free(region,0);
     } else if (onigret == ONIG_MISMATCH) {
       break;
-    } else { /* Error */
+    } else {
       UChar ebuf[ONIG_MAX_ERROR_MESSAGE_LEN];
       onig_error_code_to_str(ebuf, onigret, &einfo);
       jv_free(result);

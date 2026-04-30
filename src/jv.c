@@ -1020,7 +1020,7 @@ jv jv_array_set(jv j, int idx, jv val) {
 
   if (idx < 0)
     idx = jvp_array_length(j) + idx;
-  if (idx < 0) {
+  if (idx < -1) {
     jv_free(j);
     jv_free(val);
     return jv_invalid_with_msg(jv_string("Out of bounds negative array index"));
@@ -1030,7 +1030,6 @@ jv jv_array_set(jv j, int idx, jv val) {
     jv_free(val);
     return jv_invalid_with_msg(jv_string("Array index too large"));
   }
-  // copy/free of val,j coalesced
   jv* slot = jvp_array_write(&j, idx);
   jv_free(*slot);
   *slot = val;
