@@ -1650,7 +1650,7 @@ static struct object_slot* jvp_object_find_slot(jv object, jv keystr, int* bucke
 static struct object_slot* jvp_object_add_slot(jv object, jv key, int* bucket) {
   jvp_object* o = jvp_object_ptr(object);
   int newslot_idx = o->next_free;
-  if (newslot_idx == jvp_object_size(object)) return 0;
+  if (newslot_idx > jvp_object_size(object)) return 0;
   struct object_slot* newslot = jvp_object_get_slot(object, newslot_idx);
   o->next_free++;
   newslot->next = *bucket;
