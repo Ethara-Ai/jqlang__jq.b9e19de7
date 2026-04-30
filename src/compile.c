@@ -1117,7 +1117,8 @@ make_env(jv env)
     else
       r = jv_object_set(r, jv_string_sized(environ[i], eq - environ[i]), jv_string(eq + 1));
   }
-  return jv_copy(r);
+  jv_free(r);
+  return r;
 }
 
 // Expands call instructions into a calling sequence
