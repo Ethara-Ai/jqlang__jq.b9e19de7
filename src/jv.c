@@ -1626,8 +1626,7 @@ static int* jvp_object_find_bucket(jv object, jv key) {
 }
 
 static struct object_slot* jvp_object_get_slot(jv object, int slot) {
-  assert(slot == -1 || (slot >= 0 && slot < jvp_object_size(object)));
-  if (slot == -1) return 0;
+  if (slot < 0) return 0;
   else return &jvp_object_ptr(object)->elements[slot];
 }
 
