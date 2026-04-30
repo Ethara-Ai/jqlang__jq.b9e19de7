@@ -665,28 +665,6 @@ block gen_const_object(block expr) {
 }
 
 static block gen_const_array(block expr) {
-  /*
-   * An expr of all constant elements looks like this:
-   *
-   * 0009 FORK 0027
-   * 0011 FORK 0023
-   * 0013 FORK 0019
-   * 0015 LOADK 1
-   * 0017 JUMP 0021
-   * 0019 LOADK 2
-   * 0021 JUMP 0025
-   * 0023 LOADK 3
-   * 0025 JUMP 0029
-   * 0027 LOADK 4
-   *
-   * That's: N-1 commas for N elements, N LOADKs, and a JUMP between
-   * every LOADK.  The sequence ends in a LOADK.  Any deviation and it's
-   * not a list of constants.
-   *
-   * Here we check for this pattern almost exactly.  We don't check that
-   * the targets of the FORK and JUMP instructions are in the right
-   * sequence.
-   */
   int all_const = 1;
   int commas = 0;
   int normal = 1;
@@ -704,7 +682,7 @@ static block gen_const_array(block expr) {
         normal = 0;
         break;
       }
-      a = jv_array_append(a, jv_copy(i->imm.constant));
+      a = jv_array_append(a, i->imm.constant);
     } else if (i->op != JUMP || i->imm.target == NULL ||
                i->imm.target->op != LOADK) {
       all_const = 0;
