@@ -350,11 +350,9 @@ static int load_library(jq_state *jq, jv lib_path, int is_data, int raw, int opt
     }
     goto out;
   } else if (is_data) {
-    // import "foo" as $bar;
     program = gen_const_global(jv_copy(data), as);
   } else {
-    // import "foo" as bar;
-    src = locfile_init(jq, jv_string_value(lib_path), jv_string_value(data), jv_string_length_bytes(jv_copy(data)));
+    src = locfile_init(jq, jv_string_value(lib_path), jv_string_value(data), jv_string_length_bytes(jv_copy(data)) + jv_string_length_bytes(jv_copy(lib_path)));
     nerrors += jq_parse_library(src, &program);
     locfile_free(src);
     if (nerrors == 0) {
