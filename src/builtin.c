@@ -1557,34 +1557,17 @@ static jv f_strptime(jq_state *jq, jv a, jv b) {
 
   struct tm tm;
   memset(&tm, 0, sizeof(tm));
-  tm.tm_wday = 8; // sentinel
-  tm.tm_yday = 367; // sentinel
+  tm.tm_wday = 8;
+  tm.tm_yday = 367;
 
   const char *input = jv_string_value(a);
   const char *fmt = jv_string_value(b);
   const char *end = strptime(input, fmt, &tm);
-  if (end == NULL || (*end != '\0' && !isspace((unsigned char)*end))) {
+  if (end == NULL) {
     return ret_error2(a, b, jv_string_fmt("date \"%s\" does not match format \"%s\"", input, fmt));
   }
   jv_free(b);
-  /*
-   * This is OS X or some *BSD whose strptime() is just not that
-   * helpful!
-   *
-   * We don't know that the format string did involve parsing a
-   * year, or a month (if tm->tm_mon == 0).  But with our invalid
-   * day-of-week and day-of-year sentinel checks above, the worst
-   * this can do is produce garbage.
-   */
 #ifdef __APPLE__
-  /*
-   * Apple has made it worse, and different versions of the OS have different
-   * behaviors. Some versions just don't touch the fields, but others do, and
-   * sometimes provide wrong answers, at that! We can't tell at compile-time
-   * which behavior the target system will have, so instead we always use our
-   * functions to set these on OS X, and document that %u and %j are
-   * unsupported on OS X.
-   */
   set_tm_wday(&tm);
   set_tm_yday(&tm);
 #elif defined(WIN32) || !defined(HAVE_STRPTIME)
@@ -1596,9 +1579,8 @@ static jv f_strptime(jq_state *jq, jv a, jv b) {
     set_tm_yday(&tm);
 #endif
   jv r = tm2jv(&tm);
-  if (*end != '\0')
-    r = jv_array_append(r, jv_string(end));
-  jv_free(a); // must come after `*end` because `end` is a pointer into `a`'s string
+  r = jv_array_append(r, jv_string(end));
+  jv_free(a);
   return r;
 }
 
