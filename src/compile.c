@@ -373,7 +373,6 @@ block block_bind_library(block binder, block body, int bindflags, const char *li
   bindflags |= OP_HAS_BINDING;
   int matchlen = (libname == NULL) ? 0 : strlen(libname);
   char *matchname = jv_mem_alloc(matchlen+2+1);
-  matchname[0] = '\0';
   if (libname != NULL && libname[0] != '\0') {
     strcpy(matchname,libname);
     strcpy(matchname+matchlen, "::");
@@ -387,18 +386,16 @@ block block_bind_library(block binder, block body, int bindflags, const char *li
     strcpy(tname, matchname);
     strcpy(tname+matchlen, curr->symbol);
 
-    // Ew
     if ((opcode_describe(curr->op)->flags & (OP_HAS_VARIABLE | OP_HAS_CONSTANT)))
       bindflags2 = OP_HAS_VARIABLE | OP_HAS_BINDING;
 
-    // This mutation is ugly, even if we undo it
     curr->symbol = tname;
     block_bind_subblock(inst_block(curr), body, bindflags2, 0);
     curr->symbol = cname;
     free(tname);
   }
   free(matchname);
-  return body; // We don't return a join because we don't want those sticking around...
+  return body;
 }
 
 static inst* block_take_last(block* b) {

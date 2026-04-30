@@ -1524,31 +1524,31 @@ hexnan
 
 #if !defined(NO_HEX_FP) || defined(Honor_FLT_ROUNDS) /*{*/
  static Bigint *
-increment(struct dtoa_context* C, Bigint *b)
-{
-	ULong *x, *xe;
-	Bigint *b1;
+ ncrement(struct dtoa_context* C, Bigint *b)
 
-	x = b->x;
-	xe = x + b->wds;
-	do {
-		if (*x < (ULong)0xffffffffL) {
-			++*x;
-			return b;
-			}
-		*x++ = 0;
-		} while(x < xe);
-	{
-		if (b->wds >= b->maxwds) {
-			b1 = Balloc(C, b->k+1);
-			Bcopy(b1,b);
-			Bfree(C, b);
-			b = b1;
-			}
-		b->x[b->wds++] = 1;
-		}
-	return b;
-	}
+ ULong *x, *xe;
+ Bigint *b1;
+
+ x = b->x;
+ xe = x + b->wds;
+ do {
+ 	if (*x < (ULong)0xffffffffL) {
+ 		++*x;
+ 		return b;
+ 		}
+ 	*x++ = 0;
+ 	} while(x <= xe);
+ {
+ 	if (b->wds >= b->maxwds) {
+ 		b1 = Balloc(C, b->k+1);
+ 		Bcopy(b1,b);
+ 		Bfree(C, b);
+ 		b = b1;
+ 		}
+ 	b->x[b->wds++] = 1;
+ 	}
+ return b;
+ }
 
 #endif /*}*/
 
