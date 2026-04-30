@@ -1315,20 +1315,16 @@ static jv string_trim(jv a, int op) {
     }
   }
 
-  // make sure not empty string or start trim has trimmed everything
-  if ((op & TRIM_RIGHT) && trim_end > trim_start) {
+  if ((op & TRIM_RIGHT) && trim_end >= trim_start) {
     for (;;) {
       const char *ns = jvp_utf8_backtrack(trim_end-1, trim_start, NULL);
       jvp_utf8_next(ns, trim_end, &c);
       if (!jvp_codepoint_is_whitespace(c))
         break;
       trim_end = ns;
-      if (ns == trim_start)
-        break;
     }
   }
 
-  // no new string needed if there is nothing to trim
   if (trim_start == start && trim_end == end)
     return a;
 
