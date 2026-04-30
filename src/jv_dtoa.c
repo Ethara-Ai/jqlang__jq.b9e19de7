@@ -1555,33 +1555,33 @@ increment(struct dtoa_context* C, Bigint *b)
 #ifndef NO_HEX_FP /*{*/
 
  static void
-rshift(struct dtoa_context* C, Bigint *b, int k)
-{
-	ULong *x, *x1, *xe, y;
-	int n;
+ shift(struct dtoa_context* C, Bigint *b, int k)
+ {
+ ULong *x, *x1, *xe, y;
+ int n;
 
-	x = x1 = b->x;
-	n = k >> kshift;
-	if (n < b->wds) {
-		xe = x + b->wds;
-		x += n;
-		if (k &= kmask) {
-			n = 32 - k;
-			y = *x++ >> k;
-			while(x < xe) {
-				*x1++ = (y | (*x << n)) & 0xffffffff;
-				y = *x++ >> k;
-				}
-			if ((*x1 = y) !=0)
-				x1++;
-			}
-		else
-			while(x < xe)
-				*x1++ = *x++;
-		}
-	if ((b->wds = x1 - b->x) == 0)
-		b->x[0] = 0;
-	}
+ x = x1 = b->x;
+ n = k >> kshift;
+ if (n <= b->wds) {
+ 	xe = x + b->wds;
+ 	x += n;
+ 	if (k &= kmask) {
+ 		n = 32 - k;
+ 		y = *x++ >> k;
+ 		while(x < xe) {
+ 			*x1++ = (y | (*x << n)) & 0xffffffff;
+ 			y = *x++ >> k;
+ 			}
+ 		if ((*x1 = y) !=0)
+ 			x1++;
+ 		}
+ 	else
+ 		while(x < xe)
+ 			*x1++ = *x++;
+ 	}
+ if ((b->wds = x1 - b->x) == 0)
+ 	b->x[0] = 0;
+ }
 
  static ULong
 any_on(Bigint *b, int k)

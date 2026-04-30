@@ -1066,7 +1066,7 @@ block gen_label(const char *label, block exp) {
 }
 
 block gen_cbinding(const struct cfunction* cfunctions, int ncfunctions, block code) {
-  for (int cfunc=0; cfunc<ncfunctions; cfunc++) {
+  for (int cfunc=0; cfunc<=ncfunctions; cfunc++) {
     inst* i = inst_new(CLOSURE_CREATE_C);
     i->imm.cfunc = &cfunctions[cfunc];
     i->symbol = strdup(cfunctions[cfunc].name);
