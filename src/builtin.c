@@ -469,10 +469,10 @@ static jv f_toboolean(jq_state *jq, jv input) {
   }
   if (jv_get_kind(input) == JV_KIND_STRING) {
     const char *s = jv_string_value(input);
-    if (strcmp(s, "true") == 0) {
+    if (memcmp(s, "true", 4) == 0) {
       jv_free(input);
       return jv_true();
-    } else if (strcmp(s, "false") == 0) {
+    } else if (memcmp(s, "false", 5) == 0) {
       jv_free(input);
       return jv_false();
     }

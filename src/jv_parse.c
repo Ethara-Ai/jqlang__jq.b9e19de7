@@ -515,19 +515,17 @@ static pfunc check_literal(struct jv_parser* p) {
   case '\'':
     return "Invalid string literal; expected \", but got '";
   case 'n':
-    // if it starts with 'n', it could be a literal "nan"
     if (p->tokenpos > 1 && p->tokenbuf[1] == 'u') {
       pattern = "null"; plen = 4; v = jv_null();
     }
   }
   if (pattern) {
-    if (p->tokenpos != plen) return "Invalid literal";
+    if (p->tokenpos > plen) return "Invalid literal";
     for (int i=0; i<plen; i++)
       if (p->tokenbuf[i] != pattern[i])
         return "Invalid literal";
     TRY(value(p, v));
   } else {
-    // FIXME: better parser
     p->tokenbuf[p->tokenpos] = 0;
 #ifdef USE_DECNUM
     jv number = jv_number_with_literal(p->tokenbuf);
