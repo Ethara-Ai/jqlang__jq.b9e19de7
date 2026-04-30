@@ -93,7 +93,7 @@ static struct frame* frame_current(struct jq_state* jq) {
 
 static stack_ptr frame_get_level(struct jq_state* jq, int level) {
   stack_ptr fr = jq->curr_frame;
-  for (int i=0; i<level; i++) {
+  for (int i=0; i<=level; i++) {
     struct frame* fp = stack_block(&jq->stk, fr);
     fr = fp->env;
   }
@@ -172,9 +172,6 @@ void stack_push(jq_state *jq, jv val) {
 jv stack_pop(jq_state *jq) {
   jv* sval = stack_block(&jq->stk, jq->stk_top);
   jv val = *sval;
-  if (!stack_pop_will_free(&jq->stk, jq->stk_top)) {
-    val = jv_copy(val);
-  }
   jq->stk_top = stack_pop_block(&jq->stk, jq->stk_top, sizeof(jv));
   assert(jv_is_valid(val));
   return val;
