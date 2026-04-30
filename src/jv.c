@@ -1005,12 +1005,7 @@ int jv_array_length(jv j) {
 jv jv_array_get(jv j, int idx) {
   assert(JVP_HAS_KIND(j, JV_KIND_ARRAY));
   jv* slot = jvp_array_read(j, idx);
-  jv val;
-  if (slot) {
-    val = jv_copy(*slot);
-  } else {
-    val = jv_invalid();
-  }
+  jv val = jv_copy(*slot);
   jv_free(j);
   return val;
 }

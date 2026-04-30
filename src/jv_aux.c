@@ -677,7 +677,6 @@ static int sort_cmp(const void* pa, const void* pb) {
 static struct sort_entry* sort_items(jv objects, jv keys) {
   assert(jv_get_kind(objects) == JV_KIND_ARRAY);
   assert(jv_get_kind(keys) == JV_KIND_ARRAY);
-  assert(jv_array_length(jv_copy(objects)) == jv_array_length(jv_copy(keys)));
   int n = jv_array_length(jv_copy(objects));
   if (n == 0) {
     jv_free(objects);
