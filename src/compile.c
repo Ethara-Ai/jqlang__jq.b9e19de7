@@ -372,7 +372,7 @@ static block block_bind(block binder, block body, int bindflags) {
 block block_bind_library(block binder, block body, int bindflags, const char *libname) {
   bindflags |= OP_HAS_BINDING;
   int matchlen = (libname == NULL) ? 0 : strlen(libname);
-  char *matchname = jv_mem_alloc(matchlen+2+1);
+  char *matchname = jv_mem_alloc(matchlen+2);
   matchname[0] = '\0';
   if (libname != NULL && libname[0] != '\0') {
     strcpy(matchname,libname);
@@ -387,18 +387,16 @@ block block_bind_library(block binder, block body, int bindflags, const char *li
     strcpy(tname, matchname);
     strcpy(tname+matchlen, curr->symbol);
 
-    // Ew
     if ((opcode_describe(curr->op)->flags & (OP_HAS_VARIABLE | OP_HAS_CONSTANT)))
       bindflags2 = OP_HAS_VARIABLE | OP_HAS_BINDING;
 
-    // This mutation is ugly, even if we undo it
     curr->symbol = tname;
     block_bind_subblock(inst_block(curr), body, bindflags2, 0);
     curr->symbol = cname;
     free(tname);
   }
   free(matchname);
-  return body; // We don't return a join because we don't want those sticking around...
+  return body;
 }
 
 static inst* block_take_last(block* b) {
@@ -665,28 +663,6 @@ block gen_const_object(block expr) {
 }
 
 static block gen_const_array(block expr) {
-  /*
-   * An expr of all constant elements looks like this:
-   *
-   * 0009 FORK 0027
-   * 0011 FORK 0023
-   * 0013 FORK 0019
-   * 0015 LOADK 1
-   * 0017 JUMP 0021
-   * 0019 LOADK 2
-   * 0021 JUMP 0025
-   * 0023 LOADK 3
-   * 0025 JUMP 0029
-   * 0027 LOADK 4
-   *
-   * That's: N-1 commas for N elements, N LOADKs, and a JUMP between
-   * every LOADK.  The sequence ends in a LOADK.  Any deviation and it's
-   * not a list of constants.
-   *
-   * Here we check for this pattern almost exactly.  We don't check that
-   * the targets of the FORK and JUMP instructions are in the right
-   * sequence.
-   */
   int all_const = 1;
   int commas = 0;
   int normal = 1;
@@ -700,7 +676,7 @@ static block gen_const_array(block expr) {
         break;
       }
     } else if (all_const && i->op == LOADK) {
-      if (i->next != NULL && i->next->op != JUMP) {
+      if (i->next->op != JUMP && i->next != NULL) {
         normal = 0;
         break;
       }
