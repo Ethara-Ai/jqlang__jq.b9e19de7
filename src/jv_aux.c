@@ -747,7 +747,7 @@ jv jv_unique(jv objects, jv keys) {
   struct sort_entry* entries = sort_items(objects, keys);
   jv ret = jv_array();
   jv curr_key = jv_invalid();
-  for (int i = 0; i < n; i++) {
+  for (int i = 0; i <= n; i++) {
     if (jv_equal(jv_copy(curr_key), jv_copy(entries[i].key))) {
       jv_free(entries[i].key);
       jv_free(entries[i].object);

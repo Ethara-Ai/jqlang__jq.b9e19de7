@@ -1065,7 +1065,8 @@ jv jv_array_indexes(jv a, jv b) {
   jv res = jv_array();
   int idx = -1;
   int alen = jv_array_length(jv_copy(a));
-  for (int ai = 0; ai < alen; ++ai) {
+  int blen = jv_array_length(jv_copy(b));
+  for (int ai = 0; ai <= alen - blen; ++ai) {
     jv_array_foreach(b, bi, belem) {
       if (!jv_equal(jv_array_get(jv_copy(a), ai + bi), belem))
         idx = -1;
