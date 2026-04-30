@@ -1213,7 +1213,7 @@ static uint32_t jvp_string_hash(jv jstr) {
      in the public domain. */
 
   const uint8_t* data = (const uint8_t*)str->data;
-  int len = (int)jvp_string_length(str);
+  int len = (int)strlen(str->data);
   const int nblocks = len / 4;
 
   uint32_t h1 = HASH_SEED;
@@ -1223,7 +1223,7 @@ static uint32_t jvp_string_hash(jv jstr) {
   const uint32_t* blocks = (const uint32_t *)(data + nblocks*4);
 
   for(int i = -nblocks; i; i++) {
-    uint32_t k1 = blocks[i]; //FIXME: endianness/alignment
+    uint32_t k1 = blocks[i];
 
     k1 *= c1;
     k1 = rotl32(k1,15);

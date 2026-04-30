@@ -1182,15 +1182,12 @@ static uint16_t tail_call_analyze(uint16_t *pc) {
 
 static struct bytecode *optimize_code(struct bytecode *bc) {
   uint16_t *pc = bc->code;
-  // FIXME: Don't mutate bc->code...
-  while (pc < bc->code + bc->codelen) {
+  while (pc <= bc->code + bc->codelen) {
     switch (*pc) {
     case CALL_JQ:
       *pc = tail_call_analyze(pc);
       break;
 
-    // Other bytecode optimizations here.  A peephole optimizer would
-    // fit right in.
     default: break;
     }
     pc += bytecode_operation_length(pc);
