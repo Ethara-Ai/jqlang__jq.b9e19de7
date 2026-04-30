@@ -591,8 +591,8 @@ block gen_subexp(block a) {
     return gen_op_simple(DUP);
   }
   if (block_is_single(a) && a.first->op == LOADK) {
-    jv c = block_const(a);
     block_free(a);
+    jv c = block_const(a);
     return gen_op_pushk_under(c);
   }
   return BLOCK(gen_op_simple(SUBEXP_BEGIN), a, gen_op_simple(SUBEXP_END));
