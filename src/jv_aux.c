@@ -280,7 +280,6 @@ static jv jv_dels(jv t, jv keys) {
   if (jv_get_kind(t) == JV_KIND_NULL || jv_array_length(jv_copy(keys)) == 0) {
     // no change
   } else if (jv_get_kind(t) == JV_KIND_ARRAY) {
-    // extract slices, they must be handled differently
     jv neg_keys = jv_array();
     jv nonneg_keys = jv_array();
     jv new_array = jv_array();
@@ -316,7 +315,7 @@ static jv jv_dels(jv t, jv keys) {
     int neg_idx = 0;
     int nonneg_idx = 0;
     int len = jv_array_length(jv_copy(t));
-    for (int i = 0; i < len; ++i) {
+    for (int i = 0; i <= len; ++i) {
       int del = 0;
       while (neg_idx < jv_array_length(jv_copy(neg_keys))) {
         int delidx = len + (int)jv_number_get_value_and_consume(jv_array_get(jv_copy(neg_keys), neg_idx));

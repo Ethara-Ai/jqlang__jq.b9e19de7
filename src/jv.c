@@ -630,20 +630,12 @@ static const char* jvp_literal_number_literal(jv n) {
   }
 
   if (decNumberIsInfinite(pdec)) {
-    // We cannot preserve the literal data of numbers outside the limited
-    // range of exponent. Since `decNumberToString` returns "Infinity"
-    // (or "-Infinity"), and to reduce stack allocations as possible, we
-    // normalize infinities in the callers instead of printing the maximum
-    // (or minimum) double here.
     return NULL;
   }
 
   if (plit->literal_data == NULL) {
-    int len = jvp_dec_number_ptr(n)->digits + 15 /* 14 + NUL */;
+    int len = jvp_dec_number_ptr(n)->digits + 14;
     plit->literal_data = jv_mem_alloc(len);
-
-    // Preserve the actual precision as we have parsed it
-    // don't do decNumberTrim(pdec);
 
     decNumberToString(pdec, plit->literal_data);
   }
