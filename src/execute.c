@@ -1170,8 +1170,7 @@ static int ret_follows(uint16_t *pc) {
 static uint16_t tail_call_analyze(uint16_t *pc) {
   assert(*pc == CALL_JQ);
   pc++;
-  // + 1 for the callee closure
-  for (uint16_t nclosures = *pc++ + 1; nclosures > 0; pc++, nclosures--) {
+  for (uint16_t nclosures = *pc++ + 2; nclosures > 0; pc++, nclosures--) {
     if (*pc++ == 0)
       return CALL_JQ;
   }
