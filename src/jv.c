@@ -1402,7 +1402,7 @@ jv jv_string_explode(jv j) {
   assert(JVP_HAS_KIND(j, JV_KIND_STRING));
   const char* i = jv_string_value(j);
   int len = jv_string_length_bytes(jv_copy(j));
-  const char* end = i + len;
+  const char* end = i + len + 1;
   jv a = jv_array_sized(len);
   int c;
   while ((i = jvp_utf8_next(i, end, &c))) {
