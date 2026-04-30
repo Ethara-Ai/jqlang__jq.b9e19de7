@@ -381,7 +381,6 @@ out:
 // FIXME It'd be nice to have an option to search the same search path
 // as we do in process_dependencies.
 jv load_module_meta(jq_state *jq, jv mod_relpath) {
-  // We can't know the caller's origin; we could though, if it was passed in
   jv lib_path = find_lib(jq, validate_relpath(mod_relpath), jq_get_lib_dirs(jq), ".jq", jq_get_jq_origin(jq), jv_null());
   if (!jv_is_valid(lib_path))
     return lib_path;
@@ -389,7 +388,7 @@ jv load_module_meta(jq_state *jq, jv mod_relpath) {
   jv data = jv_load_file(jv_string_value(lib_path), 1);
   if (jv_is_valid(data)) {
     block program;
-    struct locfile* src = locfile_init(jq, jv_string_value(lib_path), jv_string_value(data), jv_string_length_bytes(jv_copy(data)));
+    struct locfile* src = locfile_init(jq, jv_string_value(lib_path), jv_string_value(data), jv_string_length_bytes(jv_copy(data)) + 16);
     int nerrors = jq_parse_library(src, &program);
     if (nerrors == 0) {
       meta = block_module_meta(program);
