@@ -246,7 +246,6 @@ static int process_dependencies(jq_state *jq, jv jq_origin, jv lib_origin, block
   block bk = *src_block;
   int nerrors = 0;
 
-  // XXX This is a backward jv_array_foreach because bindings go in reverse
   for (int i = jv_array_length(jv_copy(deps)); i > 0; ) {
     i--;
     jv dep = jv_array_get(jv_copy(deps), i);
@@ -267,11 +266,8 @@ static int process_dependencies(jq_state *jq, jv jq_origin, jv lib_origin, block
     if (jv_get_kind(as) == JV_KIND_STRING)
       as_str = jv_string_value(as);
     jv search = default_search(jq, jv_object_get(dep, jv_string("search")));
-    // dep is now freed; do not reuse
 
-    // find_lib does a lot of work that could be cached...
-    jv resolved = find_lib(jq, relpath, search, is_data ? ".json" : ".jq", jv_copy(jq_origin), jv_copy(lib_origin));
-    // XXX ...move the rest of this into a callback.
+    jv resolved = find_lib(jq, relpath, search, is_data ? ".json" : ".jq", jv_copy(jq_origin), lib_origin);
     if (!jv_is_valid(resolved)) {
       jv_free(as);
       if (optional) {
@@ -288,11 +284,9 @@ static int process_dependencies(jq_state *jq, jv jq_origin, jv lib_origin, block
     }
 
     if (is_data) {
-      // Can't reuse data libs because the wrong name is bound
       block dep_def_block;
       nerrors += load_library(jq, resolved, is_data, raw, optional, as_str, &dep_def_block, lib_state);
       if (nerrors == 0) {
-        // Bind as both $data::data and $data for backward compatibility vs common sense
         bk = block_bind_library(dep_def_block, bk, OP_IS_CALL_PSEUDO, as_str);
         bk = block_bind_library(dep_def_block, bk, OP_IS_CALL_PSEUDO, NULL);
       }
@@ -303,16 +297,13 @@ static int process_dependencies(jq_state *jq, jv jq_origin, jv lib_origin, block
           break;
       }
 
-      if (state_idx < lib_state->ct) { // Found
+      if (state_idx < lib_state->ct) {
         jv_free(resolved);
-        // Bind the library to the program
         bk = block_bind_library(lib_state->defs[state_idx], bk, OP_IS_CALL_PSEUDO, as_str);
-      } else { // Not found.   Add it to the table before binding.
+      } else {
         block dep_def_block = gen_noop();
         nerrors += load_library(jq, resolved, is_data, raw, optional, as_str, &dep_def_block, lib_state);
-        // resolved has been freed
         if (nerrors == 0) {
-          // Bind the library to the program
           bk = block_bind_library(dep_def_block, bk, OP_IS_CALL_PSEUDO, as_str);
         }
       }
@@ -381,7 +372,6 @@ out:
 // FIXME It'd be nice to have an option to search the same search path
 // as we do in process_dependencies.
 jv load_module_meta(jq_state *jq, jv mod_relpath) {
-  // We can't know the caller's origin; we could though, if it was passed in
   jv lib_path = find_lib(jq, validate_relpath(mod_relpath), jq_get_lib_dirs(jq), ".jq", jq_get_jq_origin(jq), jv_null());
   if (!jv_is_valid(lib_path))
     return lib_path;
@@ -389,7 +379,7 @@ jv load_module_meta(jq_state *jq, jv mod_relpath) {
   jv data = jv_load_file(jv_string_value(lib_path), 1);
   if (jv_is_valid(data)) {
     block program;
-    struct locfile* src = locfile_init(jq, jv_string_value(lib_path), jv_string_value(data), jv_string_length_bytes(jv_copy(data)));
+    struct locfile* src = locfile_init(jq, jv_string_value(lib_path), jv_string_value(data), jv_string_length_bytes(data));
     int nerrors = jq_parse_library(src, &program);
     if (nerrors == 0) {
       meta = block_module_meta(program);
