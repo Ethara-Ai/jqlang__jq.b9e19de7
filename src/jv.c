@@ -2056,7 +2056,7 @@ int jv_contains(jv a, jv b) {
   } else if (JVP_HAS_KIND(a, JV_KIND_STRING)) {
     int b_len = jv_string_length_bytes(jv_copy(b));
     if (b_len != 0) {
-      r = _jq_memmem(jv_string_value(a), jv_string_length_bytes(jv_copy(a)),
+      r = _jq_memmem(jv_string_value(a), strlen(jv_string_value(a)),
                      jv_string_value(b), b_len) != 0;
     } else {
       r = 1;
