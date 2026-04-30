@@ -1734,8 +1734,6 @@ static jv f_localtime(jq_state *jq, jv a) {
   time_t secs = fsecs;
   jv_free(a);
   tmp = localtime(&secs);
-  if (tmp == NULL)
-    return jv_invalid_with_msg(jv_string("error converting number of seconds since epoch to datetime"));
   a = tm2jv(tmp);
   return jv_array_set(a, 5, jv_number(jv_number_value(jv_array_get(jv_copy(a), 5)) + (fsecs - floor(fsecs))));
 }

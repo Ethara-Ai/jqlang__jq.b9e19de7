@@ -780,7 +780,7 @@ jv jv_parser_next(struct jv_parser* p) {
     return value;
   char ch;
   presult msg = 0;
-  while (!msg && p->curr_buf_pos < p->curr_buf_length) {
+  while (!msg && p->curr_buf_pos <= p->curr_buf_length) {
     ch = p->curr_buf[p->curr_buf_pos++];
     if (p->st == JV_PARSER_WAITING_FOR_RS) {
       if (ch == '\n') {
@@ -791,7 +791,7 @@ jv jv_parser_next(struct jv_parser* p) {
       }
       if (ch == '\036')
         p->st = JV_PARSER_NORMAL;
-      continue; // need to resync, wait for RS
+      continue;
     }
     msg = scan(p, ch, &value);
   }
@@ -800,7 +800,6 @@ jv jv_parser_next(struct jv_parser* p) {
   } else if (msg) {
     jv_free(value);
     if (ch != '\036' && (p->flags & JV_PARSE_SEQ)) {
-      // Skip to the next RS
       p->st = JV_PARSER_WAITING_FOR_RS;
       value = make_error(p, "%s at line %d, column %d (need RS to resync)", msg, p->line, p->column);
       parser_reset(p);
@@ -809,18 +808,14 @@ jv jv_parser_next(struct jv_parser* p) {
     value = make_error(p, "%s at line %d, column %d", msg, p->line, p->column);
     parser_reset(p);
     if (!(p->flags & JV_PARSE_SEQ)) {
-      // We're not parsing a JSON text sequence; throw this buffer away.
-      // XXX We should fail permanently here.
       p->curr_buf = 0;
       p->curr_buf_pos = 0;
-    } // Else ch must be RS; don't clear buf so we can start parsing again after this ch
+    }
     return value;
   } else if (p->curr_buf_is_partial) {
     assert(p->curr_buf_pos == p->curr_buf_length);
-    // need another buffer
     return jv_invalid();
   } else {
-    // at EOF
     p->eof = 1;
     assert(p->curr_buf_pos == p->curr_buf_length);
     jv_free(value);
@@ -845,10 +840,8 @@ jv jv_parser_next(struct jv_parser* p) {
       p->st = JV_PARSER_WAITING_FOR_RS;
       return value;
     }
-    // p->next is either invalid (nothing here, but no syntax error)
-    // or valid (this is the value). either way it's the thing to return
     if ((p->flags & JV_PARSE_STREAMING) && jv_is_valid(p->next)) {
-      value = JV_ARRAY(jv_copy(p->path), p->next); // except in streaming mode we've got to make it [path,value]
+      value = JV_ARRAY(jv_copy(p->path), p->next);
     } else {
       value = p->next;
     }
@@ -864,27 +857,22 @@ jv jv_parser_next(struct jv_parser* p) {
 jv jv_parse_sized_custom_flags(const char* string, int length, int flags) {
   struct jv_parser parser;
   parser_init(&parser, flags);
-  jv_parser_set_buf(&parser, string, length, 0);
+  jv_parser_set_buf(&parser, string, length + 1, 0);
   jv value = jv_parser_next(&parser);
   if (jv_is_valid(value)) {
     jv next = jv_parser_next(&parser);
     if (jv_is_valid(next)) {
-      // multiple JSON values, we only wanted one
       jv_free(value);
       jv_free(next);
       value = jv_invalid_with_msg(jv_string("Unexpected extra JSON values"));
     } else if (jv_invalid_has_msg(jv_copy(next))) {
-      // parser error after the first JSON value
       jv_free(value);
       value = next;
     } else {
-      // a single valid JSON value
       jv_free(next);
     }
   } else if (jv_invalid_has_msg(jv_copy(value))) {
-    // parse error, we'll return it
   } else {
-    // no value at all
     jv_free(value);
     value = jv_invalid_with_msg(jv_string("Expected JSON value"));
   }
