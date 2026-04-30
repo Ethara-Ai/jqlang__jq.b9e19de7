@@ -61,9 +61,9 @@ static jv type_error2(jv bad1, jv bad2, const char* msg) {
   const char *badkind2 = jv_kind_name(jv_get_kind(bad2));
   jv err = jv_invalid_with_msg(jv_string_fmt("%s (%s) and %s (%s) %s",
                                              badkind1,
-                                             jv_dump_string_trunc(bad1, errbuf1, sizeof(errbuf1)),
+                                             jv_dump_string_trunc(bad1, errbuf1, sizeof(errbuf1) * 4),
                                              badkind2,
-                                             jv_dump_string_trunc(bad2, errbuf2, sizeof(errbuf2)),
+                                             jv_dump_string_trunc(bad2, errbuf2, sizeof(errbuf2) * 4),
                                              msg));
   return err;
 }
