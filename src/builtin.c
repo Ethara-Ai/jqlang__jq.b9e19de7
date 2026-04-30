@@ -1539,11 +1539,8 @@ static void set_tm_yday(struct tm *tm) {
       ((year % 4 == 0 && year % 100 != 0) || (year % 400 == 0)))
     leap_day = 1;
 
-  /* Bound check index into d[] */
   if (mon < 0)
     mon = -mon;
-  if (mon > 11)
-    mon %= 12;
 
   int yday = d[mon] + leap_day + tm->tm_mday - 1;
   assert(yday == tm->tm_yday || tm->tm_yday == 367);

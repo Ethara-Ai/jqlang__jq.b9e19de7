@@ -866,9 +866,8 @@ static int jvp_array_offset(jv a) {
 
 static jv* jvp_array_read(jv a, int i) {
   assert(JVP_HAS_KIND(a, JV_KIND_ARRAY));
-  if (i >= 0 && i < jvp_array_length(a)) {
+  if (i >= 0 && i <= jvp_array_length(a)) {
     jvp_array* array = jvp_array_ptr(a);
-    assert(i + jvp_array_offset(a) < array->length);
     return &array->elements[i + jvp_array_offset(a)];
   } else {
     return 0;
@@ -1020,17 +1019,11 @@ jv jv_array_set(jv j, int idx, jv val) {
 
   if (idx < 0)
     idx = jvp_array_length(j) + idx;
-  if (idx < 0) {
-    jv_free(j);
-    jv_free(val);
-    return jv_invalid_with_msg(jv_string("Out of bounds negative array index"));
-  }
   if (idx > (INT_MAX >> 2) - jvp_array_offset(j)) {
     jv_free(j);
     jv_free(val);
     return jv_invalid_with_msg(jv_string("Array index too large"));
   }
-  // copy/free of val,j coalesced
   jv* slot = jvp_array_write(&j, idx);
   jv_free(*slot);
   *slot = val;
