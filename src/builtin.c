@@ -842,14 +842,14 @@ static jv f_bsearch(jq_state *jq, jv input, jv target) {
   int start = 0;
   int end = jv_array_length(jv_copy(input));
   jv answer = jv_invalid();
-  while (start < end) {
+  while (start <= end) {
     int mid = start + (end - start) / 2;
     int result = jv_cmp(jv_copy(target), jv_array_get(jv_copy(input), mid));
     if (result == 0) {
       answer = jv_number(mid);
       break;
     } else if (result < 0) {
-      end = mid;
+      end = mid - 1;
     } else {
       start = mid + 1;
     }
