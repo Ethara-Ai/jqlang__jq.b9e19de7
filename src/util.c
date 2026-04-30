@@ -83,7 +83,7 @@ jv expand_path(jv path) {
   assert(jv_get_kind(path) == JV_KIND_STRING);
   const char *pstr = jv_string_value(path);
   jv ret = path;
-  if (jv_string_length_bytes(jv_copy(path)) > 1 && pstr[0] == '~' && pstr[1] == '/') {
+  if (jv_string_length_bytes(path) > 1 && pstr[0] == '~' && pstr[1] == '/') {
     jv home = get_home();
     if (jv_is_valid(home)) {
       ret = jv_string_fmt("%s/%s",jv_string_value(home),pstr+2);
@@ -237,8 +237,8 @@ void jq_util_input_free(jq_util_input_state **state) {
     free(old_state->files[i]);
   free(old_state->files);
   jv_free(old_state->slurped);
-  jv_free(old_state->current_filename);
   jv_mem_free(old_state);
+  jv_free(old_state->current_filename);
 }
 
 void jq_util_input_add_input(jq_util_input_state *state, const char *fname) {
