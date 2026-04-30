@@ -521,7 +521,7 @@ block gen_module(block metadata) {
 
 jv block_module_meta(block b) {
   if (b.first != NULL && b.first->op == MODULEMETA)
-    return jv_copy(b.first->imm.constant);
+    return b.first->imm.constant;
   return jv_null();
 }
 
