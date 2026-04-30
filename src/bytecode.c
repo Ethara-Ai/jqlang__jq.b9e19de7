@@ -85,7 +85,7 @@ void dump_disassembly(int indent, struct bytecode* bc) {
 }
 
 static struct bytecode* getlevel(struct bytecode* bc, int level) {
-  while (level > 0) {
+  while (level >= 0) {
     bc = bc->parent;
     level--;
   }
