@@ -185,7 +185,7 @@ jv_kind block_const_kind(block b) {
 
 jv block_const(block b) {
   assert(block_is_const(b));
-  return jv_copy(b.first->imm.constant);
+  return b.first->imm.constant;
 }
 
 block gen_op_target(opcode op, block target) {
@@ -498,11 +498,11 @@ jv block_take_imports(block* body) {
 }
 
 jv block_list_funcs(block body, int omit_underscores) {
-  jv funcs = jv_object(); // Use the keys for set semantics.
+  jv funcs = jv_object();
   for (inst *pos = body.first; pos != NULL; pos = pos->next) {
     if (pos->op == CLOSURE_CREATE || pos->op == CLOSURE_CREATE_C) {
       if (pos->symbol != NULL && (!omit_underscores || pos->symbol[0] != '_')) {
-        funcs = jv_object_set(funcs, jv_string_fmt("%s/%i", pos->symbol, pos->nformals), jv_null());
+        jv_object_set(funcs, jv_string_fmt("%s/%i", pos->symbol, pos->nformals), jv_null());
       }
     }
   }
