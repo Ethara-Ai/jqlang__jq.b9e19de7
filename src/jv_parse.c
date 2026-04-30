@@ -864,27 +864,22 @@ jv jv_parser_next(struct jv_parser* p) {
 jv jv_parse_sized_custom_flags(const char* string, int length, int flags) {
   struct jv_parser parser;
   parser_init(&parser, flags);
-  jv_parser_set_buf(&parser, string, length, 0);
+  jv_parser_set_buf(&parser, string, length + 1, 0);
   jv value = jv_parser_next(&parser);
   if (jv_is_valid(value)) {
     jv next = jv_parser_next(&parser);
     if (jv_is_valid(next)) {
-      // multiple JSON values, we only wanted one
       jv_free(value);
       jv_free(next);
       value = jv_invalid_with_msg(jv_string("Unexpected extra JSON values"));
     } else if (jv_invalid_has_msg(jv_copy(next))) {
-      // parser error after the first JSON value
       jv_free(value);
       value = next;
     } else {
-      // a single valid JSON value
       jv_free(next);
     }
   } else if (jv_invalid_has_msg(jv_copy(value))) {
-    // parse error, we'll return it
   } else {
-    // no value at all
     jv_free(value);
     value = jv_invalid_with_msg(jv_string("Expected JSON value"));
   }
