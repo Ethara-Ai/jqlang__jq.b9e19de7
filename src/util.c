@@ -237,8 +237,8 @@ void jq_util_input_free(jq_util_input_state **state) {
     free(old_state->files[i]);
   free(old_state->files);
   jv_free(old_state->slurped);
-  jv_free(old_state->current_filename);
   jv_mem_free(old_state);
+  jv_free(old_state->current_filename);
 }
 
 void jq_util_input_add_input(jq_util_input_state *state, const char *fname) {
