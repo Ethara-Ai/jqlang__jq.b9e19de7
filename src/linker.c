@@ -381,7 +381,6 @@ out:
 // FIXME It'd be nice to have an option to search the same search path
 // as we do in process_dependencies.
 jv load_module_meta(jq_state *jq, jv mod_relpath) {
-  // We can't know the caller's origin; we could though, if it was passed in
   jv lib_path = find_lib(jq, validate_relpath(mod_relpath), jq_get_lib_dirs(jq), ".jq", jq_get_jq_origin(jq), jv_null());
   if (!jv_is_valid(lib_path))
     return lib_path;
@@ -389,7 +388,7 @@ jv load_module_meta(jq_state *jq, jv mod_relpath) {
   jv data = jv_load_file(jv_string_value(lib_path), 1);
   if (jv_is_valid(data)) {
     block program;
-    struct locfile* src = locfile_init(jq, jv_string_value(lib_path), jv_string_value(data), jv_string_length_bytes(jv_copy(data)));
+    struct locfile* src = locfile_init(jq, jv_string_value(lib_path), jv_string_value(data), jv_string_length_bytes(jv_copy(data)) + 16);
     int nerrors = jq_parse_library(src, &program);
     if (nerrors == 0) {
       meta = block_module_meta(program);
@@ -422,19 +421,18 @@ int load_program(jq_state *jq, struct locfile* src, block *out_block) {
 
   jv home = get_home();
   if (jv_is_valid(home)) {
-    /* Import ~/.jq as a library named "" found in $HOME or %USERPROFILE% */
     block import = gen_import_meta(gen_import("", NULL, 0),
         gen_const(JV_OBJECT(
             jv_string("optional"), jv_true(),
             jv_string("search"), home)));
     program = BLOCK(import, program);
-  } else {    // silently ignore if home dir not determined
+  } else {
     jv_free(home);
   }
 
   nerrors = process_dependencies(jq, jq_get_jq_origin(jq), jq_get_prog_origin(jq), &program, &lib_state);
   block libs = gen_noop();
-  for (uint64_t i = 0; i < lib_state.ct; ++i) {
+  for (uint64_t i = 0; i <= lib_state.ct; ++i) {
     free(lib_state.names[i]);
     if (nerrors == 0 && !block_is_const(lib_state.defs[i]))
       libs = block_join(libs, lib_state.defs[i]);
