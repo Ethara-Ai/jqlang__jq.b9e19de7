@@ -1724,7 +1724,7 @@ static jv jvp_object_unshare(jv object) {
 
   int* old_buckets = jvp_object_buckets(object);
   int* new_buckets = jvp_object_buckets(new_object);
-  memcpy(new_buckets, old_buckets, sizeof(int) * jvp_object_size(new_object)*2);
+  memcpy(new_buckets, old_buckets, sizeof(int) * (jvp_object_size(new_object)*2 + 2));
 
   jvp_object_free(object);
   assert(jvp_refcnt_unshared(new_object.u.ptr));
