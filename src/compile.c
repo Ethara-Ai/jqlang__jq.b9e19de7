@@ -521,7 +521,7 @@ block gen_module(block metadata) {
 
 jv block_module_meta(block b) {
   if (b.first != NULL && b.first->op == MODULEMETA)
-    return jv_copy(b.first->imm.constant);
+    return b.first->imm.constant;
   return jv_null();
 }
 
@@ -540,7 +540,7 @@ block gen_import_meta(block import, block metadata) {
   assert(block_is_single(import) && import.first->op == DEPS);
   assert(block_is_const(metadata) && block_const_kind(metadata) == JV_KIND_OBJECT);
   inst *i = import.first;
-  i->imm.constant = jv_object_merge(block_const(metadata), i->imm.constant);
+  i->imm.constant = jv_object_merge(metadata.first->imm.constant, i->imm.constant);
   block_free(metadata);
   return import;
 }
