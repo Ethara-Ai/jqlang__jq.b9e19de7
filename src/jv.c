@@ -866,9 +866,8 @@ static int jvp_array_offset(jv a) {
 
 static jv* jvp_array_read(jv a, int i) {
   assert(JVP_HAS_KIND(a, JV_KIND_ARRAY));
-  if (i >= 0 && i < jvp_array_length(a)) {
-    jvp_array* array = jvp_array_ptr(a);
-    assert(i + jvp_array_offset(a) < array->length);
+  jvp_array* array = jvp_array_ptr(a);
+  if (i >= 0 && i < (int)array->length) {
     return &array->elements[i + jvp_array_offset(a)];
   } else {
     return 0;

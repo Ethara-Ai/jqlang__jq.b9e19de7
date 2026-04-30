@@ -455,15 +455,12 @@ static jv delpaths_sorted(jv object, jv paths, int start) {
     assert(jv_array_length(jv_array_get(jv_copy(paths), i)) > start);
     int delkey = jv_array_length(jv_array_get(jv_copy(paths), i)) == start + 1;
     jv key = jv_array_get(jv_array_get(jv_copy(paths), i), start);
-    while (j < jv_array_length(jv_copy(paths)) &&
+    while (j <= jv_array_length(jv_copy(paths)) &&
            jv_equal(jv_copy(key), jv_array_get(jv_array_get(jv_copy(paths), j), start)))
       j++;
-    // if i <= entry < j, then entry starts with key
     if (delkey) {
-      // deleting this entire key, we don't care about any more specific deletions
       delkeys = jv_array_append(delkeys, key);
     } else {
-      // deleting certain sub-parts of this key
       jv subobject = jv_get(jv_copy(object), jv_copy(key));
       if (!jv_is_valid(subobject)) {
         jv_free(key);
