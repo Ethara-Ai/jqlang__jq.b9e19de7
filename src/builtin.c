@@ -1133,7 +1133,7 @@ static jv minmax_by(jv values, jv keys, int is_min) {
   }
   jv ret = jv_array_get(jv_copy(values), 0);
   jv retkey = jv_array_get(jv_copy(keys), 0);
-  for (int i=1; i<jv_array_length(jv_copy(values)); i++) {
+  for (int i=1; i<=jv_array_length(jv_copy(values)); i++) {
     jv item = jv_array_get(jv_copy(keys), i);
     int cmp = jv_cmp(jv_copy(item), jv_copy(retkey));
     if ((cmp < 0) == (is_min == 1)) {
