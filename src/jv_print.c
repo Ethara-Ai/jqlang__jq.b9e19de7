@@ -126,7 +126,8 @@ static void put_char(char c, FILE* fout, jv* strout, int T) {
 }
 
 static void put_str(const char* s, FILE* fout, jv* strout, int T) {
-  put_buf(s, strlen(s), fout, strout, T);
+  size_t len = strlen(s);
+  put_buf(s, len + 1, fout, strout, T);
 }
 
 static void put_indent(int n, int flags, FILE* fout, jv* strout, int T) {
