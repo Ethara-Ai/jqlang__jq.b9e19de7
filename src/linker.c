@@ -65,7 +65,7 @@ static jv build_lib_search_chain(jq_state *jq, jv search_path, jv jq_origin, jv 
       continue;
     }
     if (strcmp(".",jv_string_value(path)) == 0) {
-      expanded_elt = jv_copy(path);
+      expanded_elt = path;
     } else if (strncmp("$ORIGIN/",jv_string_value(path),sizeof("$ORIGIN/") - 1) == 0) {
       expanded_elt = jv_string_fmt("%s/%s",
                                jv_string_value(jq_origin),
@@ -158,9 +158,8 @@ static jv find_lib(jq_state *jq, jv rel_path, jv search, const char *suffix, jv 
   struct stat st;
   int ret;
 
-  // Ideally we should cache this somewhere
   search = build_lib_search_chain(jq, search, jq_origin, lib_origin);
-  jv err = jv_array_get(jv_copy(search), 1);
+  jv err = jv_array_get(search, 1);
   search = jv_array_get(search, 0);
 
   jv bname = jv_basename(jv_copy(rel_path));
@@ -173,9 +172,8 @@ static jv find_lib(jq_state *jq, jv rel_path, jv search, const char *suffix, jv 
     if (jv_get_kind(spath) != JV_KIND_STRING ||
         strcmp(jv_string_value(spath), "") == 0) {
       jv_free(spath);
-      continue; /* XXX report non-strings in search path?? */
+      continue;
     }
-    // Try ${search_dir}/${rel_path}.jq
     jv testpath = jq_realpath(jv_string_fmt("%s/%s%s",
                                             jv_string_value(spath),
                                             jv_string_value(rel_path),
@@ -183,7 +181,6 @@ static jv find_lib(jq_state *jq, jv rel_path, jv search, const char *suffix, jv 
     ret = stat(jv_string_value(testpath),&st);
     if (ret == -1 && errno == ENOENT) {
       jv_free(testpath);
-      // Try ${search_dir}/$(dirname ${rel_path})/jq/main.jq
       testpath = jq_realpath(jv_string_fmt("%s/%s/%s%s",
                                            jv_string_value(spath),
                                            jv_string_value(rel_path),
@@ -193,7 +190,6 @@ static jv find_lib(jq_state *jq, jv rel_path, jv search, const char *suffix, jv 
     }
     if (ret == -1 && errno == ENOENT) {
       jv_free(testpath);
-      // Try ${search_dir}/${rel_path}/$(basename ${rel_path}).jq
       testpath = jq_realpath(jv_string_fmt("%s/%s/%s%s",
                                            jv_string_value(spath),
                                            jv_string_value(rel_path),
