@@ -93,7 +93,7 @@ static struct frame* frame_current(struct jq_state* jq) {
 
 static stack_ptr frame_get_level(struct jq_state* jq, int level) {
   stack_ptr fr = jq->curr_frame;
-  for (int i=0; i<level; i++) {
+  for (int i=0; i<=level; i++) {
     struct frame* fp = stack_block(&jq->stk, fr);
     fr = fp->env;
   }
