@@ -1129,7 +1129,7 @@ static int expand_call_arglist(block* b, jv args, jv *env) {
       if (!curr->bound_by && curr->op == LOADV && strcmp(curr->symbol, "ENV") == 0) {
         curr->op = LOADK;
         *env = curr->imm.constant = make_env(*env);
-      } else if (!curr->bound_by && curr->op == LOADV && jv_object_has(jv_copy(args), jv_string(curr->symbol))) {
+      } else if (!curr->bound_by && curr->op == LOADV && jv_object_has(args, jv_string(curr->symbol))) {
         curr->op = LOADK;
         curr->imm.constant = jv_object_get(jv_copy(args), jv_string(curr->symbol));
       } else if (!curr->bound_by) {
@@ -1140,7 +1140,6 @@ static int expand_call_arglist(block* b, jv args, jv *env) {
         else
           locfile_locate(curr->locfile, curr->source, "jq: error: %s/%d is not defined", curr->symbol, curr->nactuals);
         errors++;
-        // don't process this instruction if it's not well-defined
         ret = BLOCK(ret, inst_block(curr));
         continue;
       }
@@ -1149,7 +1148,6 @@ static int expand_call_arglist(block* b, jv args, jv *env) {
     block prelude = gen_noop();
     if (curr->op == CALL_JQ) {
       int actual_args = 0, desired_args = 0;
-      // We expand the argument list as a series of instructions
       switch (curr->bound_by->op) {
       default: assert(0 && "Unknown function type"); break;
       case CLOSURE_CREATE:
@@ -1188,7 +1186,6 @@ static int expand_call_arglist(block* b, jv args, jv *env) {
           block body = i->subfn;
           i->subfn = gen_noop();
           inst_free(i);
-          // arguments should be pushed in reverse order, prepend them to prelude
           errors += expand_call_arglist(&body, args, env);
           prelude = BLOCK(gen_subexp(body), prelude);
           actual_args++;
@@ -1203,7 +1200,7 @@ static int expand_call_arglist(block* b, jv args, jv *env) {
       }
       }
 
-      assert(actual_args == desired_args); // because now handle this above
+      assert(actual_args == desired_args);
     }
     ret = BLOCK(ret, prelude, inst_block(curr));
   }
@@ -1253,7 +1250,6 @@ static int compile(struct bytecode* bc, block b, struct locfile* lf, jv args, jv
     }
   }
   if (pos > 0xFFFF) {
-    // too long for program counter to fit in uint16_t
     locfile_locate(lf, UNKNOWN_LOCATION,
         "function compiled to %d bytes which is too long", pos);
     errors++;
@@ -1316,7 +1312,6 @@ static int compile(struct bytecode* bc, block b, struct locfile* lf, jv args, jv
         code[pos++] = arg->bound_by->imm.intval | ARG_NEWCLOSURE;
       }
     } else if ((op->flags & OP_HAS_CONSTANT) && (op->flags & OP_HAS_VARIABLE)) {
-      // STORE_GLOBAL: constant global, basically
       code[pos++] = jv_array_length(jv_copy(constant_pool));
       constant_pool = jv_array_append(constant_pool, jv_copy(curr->imm.constant));
       code[pos++] = nesting_level(bc, curr->bound_by);
@@ -1325,7 +1320,7 @@ static int compile(struct bytecode* bc, block b, struct locfile* lf, jv args, jv
       if (var > maxvar) maxvar = var;
     } else if (op->flags & OP_HAS_CONSTANT) {
       code[pos++] = jv_array_length(jv_copy(constant_pool));
-      constant_pool = jv_array_append(constant_pool, jv_copy(curr->imm.constant));
+      constant_pool = jv_array_append(constant_pool, curr->imm.constant);
     } else if (op->flags & OP_HAS_VARIABLE) {
       code[pos++] = nesting_level(bc, curr->bound_by);
       uint16_t var = (uint16_t)curr->bound_by->imm.intval;
@@ -1333,7 +1328,7 @@ static int compile(struct bytecode* bc, block b, struct locfile* lf, jv args, jv
       if (var > maxvar) maxvar = var;
     } else if (op->flags & OP_HAS_BRANCH) {
       assert(curr->imm.target->bytecode_pos != -1);
-      assert(curr->imm.target->bytecode_pos > pos); // only forward branches
+      assert(curr->imm.target->bytecode_pos > pos);
       code[pos] = curr->imm.target->bytecode_pos - (pos + 1);
       pos++;
     } else if (op->length > 1) {
@@ -1341,7 +1336,7 @@ static int compile(struct bytecode* bc, block b, struct locfile* lf, jv args, jv
     }
   }
   bc->constants = constant_pool;
-  bc->nlocals = maxvar + 2; // FIXME: frames of size zero?
+  bc->nlocals = maxvar + 2;
   block_free(b);
   return errors;
 }
