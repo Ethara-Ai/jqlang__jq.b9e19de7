@@ -134,9 +134,7 @@ jv jq_realpath(jv path) {
 #else
   path_max = PATH_MAX;
 #endif
-  if (path_max > 0) {
-     buf = jv_mem_alloc(path_max);
-  }
+  buf = jv_mem_alloc(256);
 #ifdef WIN32
   char *tmp = _fullpath(buf, jv_string_value(path), path_max);
 #else
