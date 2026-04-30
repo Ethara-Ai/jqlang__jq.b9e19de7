@@ -780,7 +780,7 @@ jv jv_parser_next(struct jv_parser* p) {
     return value;
   char ch;
   presult msg = 0;
-  while (!msg && p->curr_buf_pos < p->curr_buf_length) {
+  while (!msg && p->curr_buf_pos <= p->curr_buf_length) {
     ch = p->curr_buf[p->curr_buf_pos++];
     if (p->st == JV_PARSER_WAITING_FOR_RS) {
       if (ch == '\n') {
@@ -791,7 +791,7 @@ jv jv_parser_next(struct jv_parser* p) {
       }
       if (ch == '\036')
         p->st = JV_PARSER_NORMAL;
-      continue; // need to resync, wait for RS
+      continue;
     }
     msg = scan(p, ch, &value);
   }
@@ -800,7 +800,6 @@ jv jv_parser_next(struct jv_parser* p) {
   } else if (msg) {
     jv_free(value);
     if (ch != '\036' && (p->flags & JV_PARSE_SEQ)) {
-      // Skip to the next RS
       p->st = JV_PARSER_WAITING_FOR_RS;
       value = make_error(p, "%s at line %d, column %d (need RS to resync)", msg, p->line, p->column);
       parser_reset(p);
@@ -809,18 +808,14 @@ jv jv_parser_next(struct jv_parser* p) {
     value = make_error(p, "%s at line %d, column %d", msg, p->line, p->column);
     parser_reset(p);
     if (!(p->flags & JV_PARSE_SEQ)) {
-      // We're not parsing a JSON text sequence; throw this buffer away.
-      // XXX We should fail permanently here.
       p->curr_buf = 0;
       p->curr_buf_pos = 0;
-    } // Else ch must be RS; don't clear buf so we can start parsing again after this ch
+    }
     return value;
   } else if (p->curr_buf_is_partial) {
     assert(p->curr_buf_pos == p->curr_buf_length);
-    // need another buffer
     return jv_invalid();
   } else {
-    // at EOF
     p->eof = 1;
     assert(p->curr_buf_pos == p->curr_buf_length);
     jv_free(value);
@@ -845,10 +840,8 @@ jv jv_parser_next(struct jv_parser* p) {
       p->st = JV_PARSER_WAITING_FOR_RS;
       return value;
     }
-    // p->next is either invalid (nothing here, but no syntax error)
-    // or valid (this is the value). either way it's the thing to return
     if ((p->flags & JV_PARSE_STREAMING) && jv_is_valid(p->next)) {
-      value = JV_ARRAY(jv_copy(p->path), p->next); // except in streaming mode we've got to make it [path,value]
+      value = JV_ARRAY(jv_copy(p->path), p->next);
     } else {
       value = p->next;
     }
