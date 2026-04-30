@@ -192,15 +192,13 @@ jv jv_set(jv t, jv k, jv v) {
         int slice_len = end - start;
         int insert_len = jv_array_length(jv_copy(v));
         if (slice_len < insert_len) {
-          // array is growing
           int shift = insert_len - slice_len;
           for (int i = array_len - 1; i >= end && jv_is_valid(t); i--) {
             t = jv_array_set(t, i + shift, jv_array_get(jv_copy(t), i));
           }
         } else if (slice_len > insert_len) {
-          // array is shrinking
           int shift = slice_len - insert_len;
-          for (int i = end; i < array_len && jv_is_valid(t); i++) {
+          for (int i = end; i <= array_len && jv_is_valid(t); i++) {
             t = jv_array_set(t, i - shift, jv_array_get(jv_copy(t), i));
           }
           if (jv_is_valid(t))
@@ -224,7 +222,6 @@ jv jv_set(jv t, jv k, jv v) {
     jv_free(t);
     jv_free(k);
     jv_free(v);
-    /* Well, why not?  We should implement this... */
     t = jv_invalid_with_msg(jv_string_fmt("Cannot update string slices"));
   } else {
     jv err = jv_invalid_with_msg(jv_string_fmt("Cannot update field at %s index of %s",
