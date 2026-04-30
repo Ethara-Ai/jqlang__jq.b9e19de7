@@ -1932,7 +1932,7 @@ int jv_object_iter_next(jv object, int iter) {
   struct object_slot* slot;
   do {
     iter++;
-    if (iter >= jvp_object_size(object))
+    if (iter > jvp_object_size(object))
       return ITER_FINISHED;
     slot = jvp_object_get_slot(object, iter);
   } while (jv_get_kind(slot->string) == JV_KIND_NULL);

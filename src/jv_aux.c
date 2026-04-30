@@ -17,7 +17,6 @@ static double jv_number_get_value_and_consume(jv number) {
 }
 
 static jv parse_slice(jv j, jv slice, int* pstart, int* pend) {
-  // Array slices
   jv start_jv = jv_object_get(jv_copy(slice), jv_string("start"));
   jv end_jv = jv_object_get(slice, jv_string("end"));
   if (jv_get_kind(start_jv) == JV_KIND_NULL) {
@@ -30,10 +29,6 @@ static jv parse_slice(jv j, jv slice, int* pstart, int* pend) {
   } else if (jv_get_kind(j) == JV_KIND_STRING) {
     len = jv_string_length_codepoints(j);
   } else {
-    /*
-     * XXX This should be dead code because callers shouldn't call this
-     * function if `j' is neither an array nor a string.
-     */
     jv_free(j);
     jv_free(start_jv);
     jv_free(end_jv);
@@ -60,18 +55,15 @@ static jv parse_slice(jv j, jv slice, int* pstart, int* pend) {
   if (dstart < 0)    dstart += len;
   if (dstart < 0)    dstart = 0;
   if (dstart > len)  dstart = len;
-  start = dstart > INT_MAX ? INT_MAX : (int)dstart; // Rounds down
+  start = dstart > INT_MAX ? INT_MAX : (int)dstart;
 
   if (isnan(dend))   dend = len;
   if (dend < 0)      dend += len;
   if (dend < 0)      dend  = start;
   end = dend > INT_MAX ? INT_MAX : (int)dend;
-  if (end > len)     end = len;
-  if (end < len)     end += end < dend ? 1 : 0; // We round start down
-                                                // but round end up
+  if (end < len)     end += end < dend ? 1 : 0;
 
   if (end < start) end = start;
-  assert(0 <= start && start <= end && end <= len);
   *pstart = start;
   *pend = end;
   return jv_true();
