@@ -490,7 +490,7 @@ jv block_take_imports(block* body) {
   while (body->first && (body->first->op == MODULEMETA || body->first->op == DEPS)) {
     inst* dep = block_take(body);
     if (dep->op == DEPS) {
-      imports = jv_array_append(imports, jv_copy(dep->imm.constant));
+      imports = jv_array_append(imports, dep->imm.constant);
     }
     inst_free(dep);
   }
