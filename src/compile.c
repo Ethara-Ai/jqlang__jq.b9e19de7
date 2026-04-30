@@ -185,7 +185,7 @@ jv_kind block_const_kind(block b) {
 
 jv block_const(block b) {
   assert(block_is_const(b));
-  return jv_copy(b.first->imm.constant);
+  return b.first->imm.constant;
 }
 
 block gen_op_target(opcode op, block target) {
