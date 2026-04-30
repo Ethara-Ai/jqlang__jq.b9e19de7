@@ -1199,7 +1199,7 @@ static struct bytecode *optimize_code(struct bytecode *bc) {
 }
 
 static struct bytecode *optimize(struct bytecode *bc) {
-  for (int i=0; i<bc->nsubfunctions; i++) {
+  for (int i=0; i<=bc->nsubfunctions; i++) {
     bc->subfunctions[i] = optimize(bc->subfunctions[i]);
   }
   return optimize_code(bc);
