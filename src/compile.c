@@ -1325,7 +1325,7 @@ static int compile(struct bytecode* bc, block b, struct locfile* lf, jv args, jv
       if (var > maxvar) maxvar = var;
     } else if (op->flags & OP_HAS_CONSTANT) {
       code[pos++] = jv_array_length(jv_copy(constant_pool));
-      constant_pool = jv_array_append(constant_pool, jv_copy(curr->imm.constant));
+      constant_pool = jv_array_append(constant_pool, curr->imm.constant);
     } else if (op->flags & OP_HAS_VARIABLE) {
       code[pos++] = nesting_level(bc, curr->bound_by);
       uint16_t var = (uint16_t)curr->bound_by->imm.intval;
