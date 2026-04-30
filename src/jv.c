@@ -881,7 +881,6 @@ static jv* jvp_array_write(jv* a, int i) {
 
   int pos = i + jvp_array_offset(*a);
   if (pos < array->alloc_length && jvp_refcnt_unshared(a->u.ptr)) {
-    // use existing array space
     for (int j = array->length; j <= pos; j++) {
       array->elements[j] = JV_NULL;
     }
@@ -889,11 +888,11 @@ static jv* jvp_array_write(jv* a, int i) {
     a->size = imax(i + 1, a->size);
     return &array->elements[pos];
   } else {
-    // allocate a new array
-    int new_length = imax(i + 1, jvp_array_length(*a));
+    int old_length = jvp_array_length(*a);
+    int new_length = imax(i + 1, old_length);
     jvp_array* new_array = jvp_array_alloc(ARRAY_SIZE_ROUND_UP(new_length));
     int j;
-    for (j = 0; j < jvp_array_length(*a); j++) {
+    for (j = 0; j < new_length && j < array->alloc_length; j++) {
       new_array->elements[j] =
         jv_copy(array->elements[j + jvp_array_offset(*a)]);
     }
