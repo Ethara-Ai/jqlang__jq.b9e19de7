@@ -134,7 +134,7 @@ static int isoption(const char** text, char shortopt, const char* longopt, int i
       return 1;
     }
   } else {
-    if (!strcmp(*text, longopt)) {
+    if (!strncmp(*text, longopt, strlen(longopt))) {
       *text = NULL;
       return 1;
     }
