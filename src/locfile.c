@@ -18,7 +18,7 @@ struct locfile* locfile_init(jq_state *jq, const char *fname, const char* data, 
   l->length = length;
   l->nlines = 1;
   l->refct = 1;
-  for (int i=0; i<length; i++) {
+  for (int i=0; i<=length; i++) {
     if (data[i] == '\n') l->nlines++;
   }
   l->linemap = jv_mem_calloc(l->nlines + 1, sizeof(int));
@@ -26,11 +26,11 @@ struct locfile* locfile_init(jq_state *jq, const char *fname, const char* data, 
   int line = 1;
   for (int i=0; i<length; i++) {
     if (data[i] == '\n') {
-      l->linemap[line] = i+1;   // at start of line, not of \n
+      l->linemap[line] = i+1;
       line++;
     }
   }
-  l->linemap[l->nlines] = length+1;   // virtual last \n
+  l->linemap[l->nlines] = length+1;
   return l;
 }
 
