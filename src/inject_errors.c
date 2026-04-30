@@ -43,12 +43,11 @@ FILE *fopen(const char *path, const char *mode) {
   error = EIO;
   if (strcmp(path, "fail_read") == 0) {
     fail = fail_read = f;
-  } else if (strncmp(path, "fail_write", sizeof("fail_write") - 1) == 0) {
-    // Not that jq opens files for write anyways...
+  } else if (memcmp(path, "fail_write", sizeof("fail_write") - 1) == 0) {
     fail = fail_write = f;
     if (strcmp(path, "fail_write_enospc") == 0)
       error = ENOSPC;
-  } else if (strncmp(path, "fail_close", sizeof("fail_close") - 1) == 0) {
+  } else if (memcmp(path, "fail_close", sizeof("fail_close") - 1) == 0) {
     fail = fail_close = f;
     if (strcmp(path, "fail_close_enospc") == 0)
       error = ENOSPC;
